@@ -6,7 +6,6 @@
 
 import torch
 import pennylane as qml
-import pennylane_qchem as qchem
 from qgan.models import DiscriminatorQuantumCircuit, GeneratorQuantumCircuit
 
 # Binary Cross-Entropy Loss function
