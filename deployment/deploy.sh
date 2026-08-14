@@ -1,11 +1,17 @@
-
 #!/bin/bash
+set -euo pipefail
 
-# Install required dependencies
-pip install -r requirements.txt
+if [ -z "${PYTHON:-}" ]; then
+  if [ -x ".venv/bin/python" ]; then
+    PYTHON=".venv/bin/python"
+  else
+    PYTHON="python3"
+  fi
+fi
 
-# Set environment variables if needed
-export PYTHONPATH=$(pwd)
-
-# Run the training process
-python QGAN_Project/qgan/train.py
+if command -v uv >/dev/null 2>&1; then
+  uv pip install --python "$PYTHON" --torch-backend "${UV_TORCH_BACKEND:-cpu}" -e .
+else
+  "$PYTHON" -m pip install -e .
+fi
+"$PYTHON" -m qgan.train "$@"

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qgan-project"
+version = "0.1.0"
+description = "A compact PennyLane and PyTorch baseline for quantum generative adversarial training."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { file = "LICENSE" }
+authors = [{ name = "Reece Dixon" }]
+dependencies = [
+    "torch>=2.3,<3",
+    "pennylane>=0.37,<0.45",
+    "numpy>=1.26,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+]
+
+[project.scripts]
+qgan-train = "qgan.train:main"
+
+[tool.setuptools.packages.find]
+include = ["qgan*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

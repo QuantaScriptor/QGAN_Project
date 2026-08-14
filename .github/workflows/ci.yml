@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.3,<3"
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install "pennylane>=0.37,<0.45" "numpy>=1.26,<3" "pytest>=8,<10"
+          python -m pip install --no-deps -e .
+      - name: Run tests
+        run: pytest

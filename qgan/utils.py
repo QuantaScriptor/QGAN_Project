@@ -1,28 +1,47 @@
+"""Utilities and optional chemistry helpers."""
 
-# Quantum Generative Adversarial Network (QGAN)
-# Developed by Reece Colton Dixon
-# License: Commercial Use License and Public Non-Commercial License
-# For license information, see the LICENSE file
+from __future__ import annotations
 
-import pennylane as qml
-import pennylane_qchem as qchem
 
-def interact_with_user_for_problem_definition():
-    # Simulate user interaction to define the molecular problem
-    print("Enter the geometry of the molecule (e.g., H2O, CH4, etc.):")
+_MOLECULES = {
+    "H2O": (
+        ["O", "H", "H"],
+        [[0.0, 0.0, 0.0], [0.0, -0.757, 0.587], [0.0, 0.757, 0.587]],
+    ),
+    "CH4": (
+        ["C", "H", "H", "H", "H"],
+        [
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 1.089],
+            [1.026, 0.0, -0.363],
+            [-0.513, -0.889, -0.363],
+            [-0.513, 0.889, -0.363],
+        ],
+    ),
+}
+
+
+def interact_with_user_for_problem_definition() -> dict[str, str]:
+    print("Enter the geometry of the molecule (e.g., H2O, CH4):")
     geometry = input("Geometry: ")
     return {"geometry": geometry}
 
-def Molecule(geometry):
-    # Use Pennylane quantum chemistry to create a molecule object
-    if geometry == "H2O":
-        symbols = ["O", "H", "H"]
-        coordinates = [[0.0, 0.0, 0.0], [0.0, -0.757, 0.587], [0.0, 0.757, 0.587]]
-    elif geometry == "CH4":
-        symbols = ["C", "H", "H", "H", "H"]
-        coordinates = [[0.0, 0.0, 0.0], [0.0, 0.0, 1.089], [1.026, 0.0, -0.363], [-0.513, -0.889, -0.363], [-0.513, 0.889, -0.363]]
-    else:
-        raise ValueError("Unsupported molecule geometry.")
 
-    molecule = qchem.Molecule(symbols=symbols, coordinates=coordinates)
-    return molecule
+def molecule(geometry: str):
+    """Create a PennyLane molecule for supported demo geometries."""
+
+    try:
+        import pennylane as qml
+    except ImportError as exc:
+        raise ImportError("Install qgan-project dependencies to use molecule helpers.") from exc
+
+    try:
+        symbols, coordinates = _MOLECULES[geometry.upper()]
+    except KeyError as exc:
+        supported = ", ".join(sorted(_MOLECULES))
+        raise ValueError(f"Unsupported molecule geometry. Supported: {supported}") from exc
+
+    return qml.qchem.Molecule(symbols=symbols, coordinates=coordinates)
+
+
+Molecule = molecule
